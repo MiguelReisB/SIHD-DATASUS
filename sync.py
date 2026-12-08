@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Espelho dos arquivos do SIHD. Usa apenas a biblioteca padrão do Python.
+"""Script que serve de espelho dos arquivos do SIHD. Usa apenas a biblioteca padrão do Python.
 
-  python sync.py simular   mostra o que seria baixado/apagado (não grava nada)
-  python sync.py           baixa para as pastas locais (que o git ignora)
-  python sync.py publicar  envia para o Release e gera o README (usado no Actions)
+  python sync.py simular  ->  mostra o que seria baixado/apagado (não grava nada)
+  python sync.py          ->  baixa para as pastas locais (que o git ignora)
+  python sync.py publicar ->  envia para o Release e gera o README (usado no Actions)
 """
 import datetime
 import ftplib
@@ -167,7 +167,7 @@ def gerar_readme(plano):
         "**Um arquivo:** clique no nome nas tabelas abaixo ou abra o "
         f"[Release](https://github.com/{repo}/releases/tag/{TAG}).",
         "",
-        "> Os itens *Source code* do Release **não** contêm os arquivos do SIHD.",
+        "> Os itens *Source code* do Release **não** contêm os arquivos do SIHD. Pode apenas desconsiderar.",
         "",
         "**Tudo de uma vez, no Windows (PowerShell):**",
         "",
@@ -190,7 +190,8 @@ def gerar_readme(plano):
         f"gh release download {TAG} --repo {repo} --dir SIHD",
         "```",
         "",
-        "Tabela Unificada: [repositório SIGTAP](https://github.com/RenatoKR/SIGTAP).",
+        "Tabela Unificada: [repositório SIGTAP](https://github.com/RenatoKR/SIGTAP) também não oficial, mas funciona como um espelho, assim como este repositório.",
+        "Créditos para [RenatoKR](https://github.com/RenatoKR).",
     ]
     titulos = {
         "sihd2": "SIHD2",
@@ -238,7 +239,7 @@ def gerar_readme(plano):
         "## Dados públicos",
         "",
         "Arquivos públicos mantidos pelo Ministério da Saúde. "
-        "Este repositório apenas facilita o acesso.",
+        "Este repositório apenas facilita o acesso para download dos arquivos.",
         "",
         "---",
         "",
