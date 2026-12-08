@@ -59,62 +59,62 @@ Formato do nome: `DSIHD017_UF_AAAAMM.ZIP`. Códigos de UF:
 
 11 RO · 12 AC · 13 AM · 14 RR · 15 PA · 16 AP · 17 TO · 21 MA · 22 PI · 23 CE · 24 RN · 25 PB · 26 PE · 27 AL · 28 SE · 29 BA · 31 MG · 32 ES · 33 RJ · 35 SP · 41 PR · 42 SC · 43 RS · 50 MS · 51 MT · 52 GO · 53 DF
 
-| Arquivo | Tamanho |
-|---|---|
-| [DSIHD017_53_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_53_202610.ZIP) | 3.4 MB |
-| [DSIHD017_53_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_53_202609.ZIP) | 3.4 MB |
-| [DSIHD017_52_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_52_202610.ZIP) | 6.8 MB |
-| [DSIHD017_52_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_52_202609.ZIP) | 6.8 MB |
-| [DSIHD017_51_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_51_202610.ZIP) | 4.0 MB |
-| [DSIHD017_51_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_51_202609.ZIP) | 3.9 MB |
-| [DSIHD017_50_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_50_202610.ZIP) | 3.1 MB |
-| [DSIHD017_50_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_50_202609.ZIP) | 3.1 MB |
-| [DSIHD017_43_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_43_202610.ZIP) | 13.0 MB |
-| [DSIHD017_43_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_43_202609.ZIP) | 12.5 MB |
-| [DSIHD017_42_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_42_202610.ZIP) | 10.5 MB |
-| [DSIHD017_42_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_42_202609.ZIP) | 10.4 MB |
-| [DSIHD017_41_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_41_202610.ZIP) | 16.5 MB |
-| [DSIHD017_41_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_41_202609.ZIP) | 16.4 MB |
-| [DSIHD017_35_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_35_202610.ZIP) | 44.3 MB |
-| [DSIHD017_35_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_35_202609.ZIP) | 44.2 MB |
-| [DSIHD017_33_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_33_202610.ZIP) | 14.1 MB |
-| [DSIHD017_33_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_33_202609.ZIP) | 14.1 MB |
-| [DSIHD017_32_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_32_202610.ZIP) | 4.5 MB |
-| [DSIHD017_32_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_32_202609.ZIP) | 4.5 MB |
-| [DSIHD017_31_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_31_202610.ZIP) | 24.4 MB |
-| [DSIHD017_31_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_31_202609.ZIP) | 24.2 MB |
-| [DSIHD017_29_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_29_202610.ZIP) | 14.8 MB |
-| [DSIHD017_29_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_29_202609.ZIP) | 14.9 MB |
-| [DSIHD017_28_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_28_202610.ZIP) | 1.8 MB |
-| [DSIHD017_28_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_28_202609.ZIP) | 1.8 MB |
-| [DSIHD017_27_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_27_202610.ZIP) | 2.6 MB |
-| [DSIHD017_27_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_27_202609.ZIP) | 2.6 MB |
-| [DSIHD017_26_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_26_202610.ZIP) | 9.8 MB |
-| [DSIHD017_26_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_26_202609.ZIP) | 9.8 MB |
-| [DSIHD017_25_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_25_202610.ZIP) | 3.8 MB |
-| [DSIHD017_25_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_25_202609.ZIP) | 3.8 MB |
-| [DSIHD017_24_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_24_202610.ZIP) | 3.0 MB |
-| [DSIHD017_24_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_24_202609.ZIP) | 3.0 MB |
-| [DSIHD017_23_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_23_202610.ZIP) | 9.1 MB |
-| [DSIHD017_23_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_23_202609.ZIP) | 9.0 MB |
-| [DSIHD017_22_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_22_202610.ZIP) | 3.3 MB |
-| [DSIHD017_22_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_22_202609.ZIP) | 3.3 MB |
-| [DSIHD017_21_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_21_202610.ZIP) | 7.2 MB |
-| [DSIHD017_21_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_21_202609.ZIP) | 7.2 MB |
-| [DSIHD017_17_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_17_202610.ZIP) | 1.6 MB |
-| [DSIHD017_17_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_17_202609.ZIP) | 1.6 MB |
-| [DSIHD017_16_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_16_202610.ZIP) | 0.9 MB |
-| [DSIHD017_16_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_16_202609.ZIP) | 0.9 MB |
-| [DSIHD017_15_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_15_202610.ZIP) | 8.5 MB |
-| [DSIHD017_15_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_15_202609.ZIP) | 8.6 MB |
-| [DSIHD017_14_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_14_202610.ZIP) | 0.4 MB |
-| [DSIHD017_14_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_14_202609.ZIP) | 0.4 MB |
-| [DSIHD017_13_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_13_202610.ZIP) | 3.9 MB |
-| [DSIHD017_13_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_13_202609.ZIP) | 3.9 MB |
-| [DSIHD017_12_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_12_202610.ZIP) | 0.7 MB |
-| [DSIHD017_12_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_12_202609.ZIP) | 0.8 MB |
-| [DSIHD017_11_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_11_202610.ZIP) | 2.0 MB |
-| [DSIHD017_11_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_11_202609.ZIP) | 2.0 MB |
+| Código | UF | Arquivo | Tamanho |
+|---|---|---|---|
+| 53 | DF | [DSIHD017_53_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_53_202610.ZIP) | 3.4 MB |
+| 53 | DF | [DSIHD017_53_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_53_202609.ZIP) | 3.4 MB |
+| 52 | GO | [DSIHD017_52_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_52_202610.ZIP) | 6.8 MB |
+| 52 | GO | [DSIHD017_52_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_52_202609.ZIP) | 6.8 MB |
+| 51 | MT | [DSIHD017_51_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_51_202610.ZIP) | 4.0 MB |
+| 51 | MT | [DSIHD017_51_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_51_202609.ZIP) | 3.9 MB |
+| 50 | MS | [DSIHD017_50_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_50_202610.ZIP) | 3.1 MB |
+| 50 | MS | [DSIHD017_50_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_50_202609.ZIP) | 3.1 MB |
+| 43 | RS | [DSIHD017_43_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_43_202610.ZIP) | 13.0 MB |
+| 43 | RS | [DSIHD017_43_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_43_202609.ZIP) | 12.5 MB |
+| 42 | SC | [DSIHD017_42_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_42_202610.ZIP) | 10.5 MB |
+| 42 | SC | [DSIHD017_42_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_42_202609.ZIP) | 10.4 MB |
+| 41 | PR | [DSIHD017_41_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_41_202610.ZIP) | 16.5 MB |
+| 41 | PR | [DSIHD017_41_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_41_202609.ZIP) | 16.4 MB |
+| 35 | SP | [DSIHD017_35_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_35_202610.ZIP) | 44.3 MB |
+| 35 | SP | [DSIHD017_35_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_35_202609.ZIP) | 44.2 MB |
+| 33 | RJ | [DSIHD017_33_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_33_202610.ZIP) | 14.1 MB |
+| 33 | RJ | [DSIHD017_33_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_33_202609.ZIP) | 14.1 MB |
+| 32 | ES | [DSIHD017_32_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_32_202610.ZIP) | 4.5 MB |
+| 32 | ES | [DSIHD017_32_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_32_202609.ZIP) | 4.5 MB |
+| 31 | MG | [DSIHD017_31_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_31_202610.ZIP) | 24.4 MB |
+| 31 | MG | [DSIHD017_31_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_31_202609.ZIP) | 24.2 MB |
+| 29 | BA | [DSIHD017_29_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_29_202610.ZIP) | 14.8 MB |
+| 29 | BA | [DSIHD017_29_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_29_202609.ZIP) | 14.9 MB |
+| 28 | SE | [DSIHD017_28_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_28_202610.ZIP) | 1.8 MB |
+| 28 | SE | [DSIHD017_28_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_28_202609.ZIP) | 1.8 MB |
+| 27 | AL | [DSIHD017_27_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_27_202610.ZIP) | 2.6 MB |
+| 27 | AL | [DSIHD017_27_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_27_202609.ZIP) | 2.6 MB |
+| 26 | PE | [DSIHD017_26_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_26_202610.ZIP) | 9.8 MB |
+| 26 | PE | [DSIHD017_26_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_26_202609.ZIP) | 9.8 MB |
+| 25 | PB | [DSIHD017_25_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_25_202610.ZIP) | 3.8 MB |
+| 25 | PB | [DSIHD017_25_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_25_202609.ZIP) | 3.8 MB |
+| 24 | RN | [DSIHD017_24_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_24_202610.ZIP) | 3.0 MB |
+| 24 | RN | [DSIHD017_24_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_24_202609.ZIP) | 3.0 MB |
+| 23 | CE | [DSIHD017_23_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_23_202610.ZIP) | 9.1 MB |
+| 23 | CE | [DSIHD017_23_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_23_202609.ZIP) | 9.0 MB |
+| 22 | PI | [DSIHD017_22_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_22_202610.ZIP) | 3.3 MB |
+| 22 | PI | [DSIHD017_22_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_22_202609.ZIP) | 3.3 MB |
+| 21 | MA | [DSIHD017_21_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_21_202610.ZIP) | 7.2 MB |
+| 21 | MA | [DSIHD017_21_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_21_202609.ZIP) | 7.2 MB |
+| 17 | TO | [DSIHD017_17_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_17_202610.ZIP) | 1.6 MB |
+| 17 | TO | [DSIHD017_17_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_17_202609.ZIP) | 1.6 MB |
+| 16 | AP | [DSIHD017_16_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_16_202610.ZIP) | 0.9 MB |
+| 16 | AP | [DSIHD017_16_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_16_202609.ZIP) | 0.9 MB |
+| 15 | PA | [DSIHD017_15_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_15_202610.ZIP) | 8.5 MB |
+| 15 | PA | [DSIHD017_15_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_15_202609.ZIP) | 8.6 MB |
+| 14 | RR | [DSIHD017_14_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_14_202610.ZIP) | 0.4 MB |
+| 14 | RR | [DSIHD017_14_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_14_202609.ZIP) | 0.4 MB |
+| 13 | AM | [DSIHD017_13_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_13_202610.ZIP) | 3.9 MB |
+| 13 | AM | [DSIHD017_13_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_13_202609.ZIP) | 3.9 MB |
+| 12 | AC | [DSIHD017_12_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_12_202610.ZIP) | 0.7 MB |
+| 12 | AC | [DSIHD017_12_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_12_202609.ZIP) | 0.8 MB |
+| 11 | RO | [DSIHD017_11_202610.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_11_202610.ZIP) | 2.0 MB |
+| 11 | RO | [DSIHD017_11_202609.ZIP](https://github.com/MiguelReisB/SIHD-SUS/releases/download/arquivos/DSIHD017_11_202609.ZIP) | 2.0 MB |
 
 ## Instaladores (primeira instalação)
 
@@ -130,4 +130,4 @@ Arquivos públicos mantidos pelo Ministério da Saúde. Este repositório apenas
 
 ---
 
-Última atualização dos arquivos: 08/12/2026 19:20 (Brasília)
+Última atualização dos arquivos: 08/12/2026 19:31 (Brasília)
