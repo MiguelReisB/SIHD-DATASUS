@@ -2,8 +2,8 @@ name: Sync DATASUS SIHD
 
 on:
   workflow_dispatch:
-  # schedule:
-  #   - cron: '0 10 * * *'  # 7h da matina no horário de Brasília - BRT
+  schedule:
+     - cron: '0 10 * * *'  # Roda todo dia às 7h da matina no horário de Brasília - BRT
 
 permissions:
   contents: write
