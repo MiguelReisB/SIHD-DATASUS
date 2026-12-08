@@ -1,0 +1,35 @@
+name: Sync DATASUS SIHD
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: '0 10 * * *'  # 7h da matina no horário de Brasília - BRT
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-sihd
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publicar no Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 sync.py publicar
+
+      # Atualiza o README mesmo se algum filtro falhar
+      - name: Commit do README
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add -A
+          git diff --staged --quiet && exit 0
+          git commit -m "Atualização automática SIHD - $(date -u '+%Y-%m-%d')"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
