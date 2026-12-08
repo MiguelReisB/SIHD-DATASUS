@@ -213,10 +213,26 @@ def gerar_readme(plano):
                 "33 RJ · 35 SP · 41 PR · 42 SC · 43 RS · 50 MS · 51 MT · 52 GO · 53 DF",
                 "",
             ]
-        linhas += ["| Arquivo | Tamanho |", "|---|---|"]
+        if pasta == "dsihd017":
+            linhas += ["| Código | UF | Arquivo | Tamanho |", "|---|---|---|---|"]
+            ufs = {
+                "11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA",
+                "16": "AP", "17": "TO", "21": "MA", "22": "PI", "23": "CE",
+                "24": "RN", "25": "PB", "26": "PE", "27": "AL", "28": "SE",
+                "29": "BA", "31": "MG", "32": "ES", "33": "RJ", "35": "SP",
+                "41": "PR", "42": "SC", "43": "RS", "50": "MS", "51": "MT",
+                "52": "GO", "53": "DF",
+            }
+        else:
+            linhas += ["| Arquivo | Tamanho |", "|---|---|"]
         for a in sorted((a for a in plano if a["pasta"] == pasta),
                         key=lambda a: a["nome"], reverse=True):
-            linhas.append(f"| [{a['nome']}]({base}/{a['nome']}) | {a['tamanho'] / 1024 / 1024:.1f} MB |")
+            if pasta == "dsihd017":
+                match = re.match(r"^DSIHD017_(\d{2})_", a["nome"], re.I)
+                codigo = match.group(1) if match else ""
+                linhas.append(f"| {codigo} | {ufs.get(codigo, '')} | [{a['nome']}]({base}/{a['nome']}) | {a['tamanho'] / 1024 / 1024:.1f} MB |")
+            else:
+                linhas.append(f"| [{a['nome']}]({base}/{a['nome']}) | {a['tamanho'] / 1024 / 1024:.1f} MB |")
     linhas += [
         "",
         "## Dados públicos",
