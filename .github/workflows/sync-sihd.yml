@@ -3,7 +3,7 @@ name: Sync DATASUS SIHD
 on:
   workflow_dispatch:
   schedule:
-     - cron: '0 10 * * *'  # Roda todo dia às 7h da matina no horário de Brasília - BRT
+    - cron: '0 10 * * *'  # Todo dia às 7h de Brasília (10h UTC)
 
 permissions:
   contents: write
@@ -20,9 +20,9 @@ jobs:
       - name: Publicar no Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 sync.py publicar
+        run: python3 -u sync.py publicar
 
-      # Atualiza o README mesmo se algum filtro falhar
+      # Atualiza o README mesmo se algum arquivo falhar
       - name: Commit do README
         if: ${{ !cancelled() }}
         run: |
@@ -30,6 +30,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git add -A
           git diff --staged --quiet && exit 0
-          git commit -m "Atualização automática SIHD - $(date -u '+%Y-%m-%d')"
+          git commit -m "Atualização automática - $(date -u '+%Y-%m-%d %H:%M')"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
