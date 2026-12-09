@@ -1,275 +1,400 @@
 #!/usr/bin/env python3
-"""Script que serve de espelho dos arquivos do SIHD. Usa apenas a biblioteca padrão do Python.
+"""Espelho dos arquivos do DATASUS em um Release do GitHub. Só biblioteca padrão.
 
-  python sync.py simular  ->  mostra o que seria baixado/apagado (não grava nada)
-  python sync.py          ->  baixa para as pastas locais (que o git ignora)
-  python sync.py publicar ->  envia para o Release e gera o README (usado no Actions)
+  python3 sync.py simular    mostra o que seria baixado (não grava nada)
+  python3 sync.py baixar     baixa para a pasta _downloads/ (o git ignora)
+  python3 sync.py publicar   envia ao Release e gera o README (usado no Actions)
+
+O código é igual nos repositórios SIASUS e SIHD: só o bloco CONFIGURAÇÃO muda.
 """
 import datetime
 import ftplib
+import html
 import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
+import time
+from collections import Counter, namedtuple
 from pathlib import Path
+from urllib.parse import quote, urlencode
 
+# grupo: chave em GRUPOS | pasta: subpasta no FTP | padrao: nome do arquivo (regex)
+# divisor/manter: o 1º número do padrão é a versão; versão // divisor agrupa as
+#   correções (2360, 2361... com divisor 10) e "manter" é quantos grupos ficam.
+# doc: documento (leia-me, notas), atualizado sempre que o DATASUS o altera.
+Regra = namedtuple("Regra", "grupo pasta padrao divisor manter doc", defaults=(1, 1, False))
+
+
+def Doc(grupo, pasta, padrao):
+    return Regra(grupo, pasta, padrao, doc=True)
+
+
+# ================================== CONFIGURAÇÃO (SIHD) ==================================
 HOST, PORTA = "ftp2.datasus.gov.br", 21
-PASTA_FTP = "/public/sistemas/dsweb/SIHD/Programas"
-RAIZ = Path(__file__).resolve().parent
-TAG = "arquivos"  # nome do Release que guarda os binários
+BASE_FTP = "/public/sistemas/dsweb/SIHD/Programas"
+WORKFLOW = "sync-sihd.yml"
+TAG = "arquivos"  # nome do Release que guarda os arquivos
+TITULO = "📊 DATASUS - SIHD"
 
-# (pasta, subpasta no FTP, padrão, divisor, quantos grupos manter)
-# O número entre parênteses é a versão. Divisor 10 agrupa 2360, 2361, 2362...
-# para manter o pacote completo junto com as correções dele.
-FILTROS = [
-    ("sihd2", "", r"^SIHD2_(\d{4})\.exe$", 10, 2),
-    ("sisaih01", "", r"^sisaih01_ver(\d{4})\.exe$", 10, 2),
-    ("dsihd017", "DSIHD017", r"^DSIHD017_\d{2}_(\d{6})\.zip$", 1, 2),
+RESUMO = [
+    "Espelho **não oficial** e automatizado dos arquivos do **SIHD/SUS** publicados pelo DATASUS, "
+    "atualizado todos os dias.",
+    "",
+    "Os arquivos ficam nas [Releases]({base}/releases/tag/{tag}), fora do histórico do Git, "
+    "então clonar o repositório é rápido.",
+    "",
+    "Fonte oficial: `ftp://ftp2.datasus.gov.br/public/sistemas/dsweb/SIHD/Programas/`",
 ]
-# Nomes fixos. Os documentos são sempre baixados de novo.
-INSTALADORES = ["INSTALL_SIHD.exe", "INSTALACAO_SISAIH0102.exe",
-                "Firebird-1.5.5.4926-3-Win32.exe"]
-DOCUMENTOS = {"leiame_SIHD2.txt": "sihd2", "sisaih01_leiame.txt": "sisaih01"}
+CREDITOS = [
+    "- Ideia do espelho: [RenatoKR](https://github.com/RenatoKR) e seus repositórios "
+    "[SIASUS](https://github.com/RenatoKR/SIASUS) e [SIGTAP](https://github.com/RenatoKR/SIGTAP).",
+    "- Tabela Unificada de Procedimentos: [RenatoKR/SIGTAP](https://github.com/RenatoKR/SIGTAP), "
+    "também não oficial, mas funciona como espelho, assim como este repositório.",
+    "- Arquivos: Ministério da Saúde / DATASUS.",
+]
+
+UFS = {
+    "11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO",
+    "21": "MA", "22": "PI", "23": "CE", "24": "RN", "25": "PB", "26": "PE", "27": "AL",
+    "28": "SE", "29": "BA", "31": "MG", "32": "ES", "33": "RJ", "35": "SP", "41": "PR",
+    "42": "SC", "43": "RS", "50": "MS", "51": "MT", "52": "GO", "53": "DF",
+}
+
+
+def codigo_uf(nome):
+    m = re.match(r"DSIHD017_(\d{2})_", nome, re.I)
+    return m[1] if m else ""
+
+
+def ordem_uf(a):
+    m = re.match(r"DSIHD017_(\d{2})_(\d{6})", a["nome"], re.I)
+    return (m[1], -int(m[2])) if m else ("", 0)
+
+
+GRUPOS = {
+    "sihd2": {"titulo": "SIHD2"},
+    "sisaih01": {"titulo": "SISAIH01"},
+    "dsihd017": {
+        "titulo": "DSIHD017",
+        "nota": ("Baixe só o arquivo do **seu estado**, da competência que vai processar, e coloque na "
+                 "pasta de instalação do SIHD2. Os comandos de baixar tudo trazem todos os estados.\n\n"
+                 "Formato do nome: `DSIHD017_UF_AAAAMM.ZIP`, em que UF é o código IBGE do estado."),
+        "colunas": [("Código", codigo_uf), ("UF", lambda n: UFS.get(codigo_uf(n), ""))],
+        "ordem": ordem_uf,
+    },
+    "instaladores": {"titulo": "Instaladores (primeira instalação)"},
+}
+
+REGRAS = [
+    Regra("sihd2", "", r"^SIHD2_(\d{4})\.exe$", divisor=10, manter=2),
+    Doc("sihd2", "", r"^leiame_SIHD2\.txt$"),
+    Regra("sisaih01", "", r"^sisaih01_ver(\d{4})\.exe$", divisor=10, manter=2),
+    Doc("sisaih01", "", r"^sisaih01_leiame\.txt$"),
+    Regra("dsihd017", "DSIHD017", r"^DSIHD017_\d{2}_(\d{6})\.zip$", manter=2),
+    Regra("instaladores", "", r"^INSTALL_SIHD\.exe$"),
+    Regra("instaladores", "", r"^INSTALACAO_SISAIH0102\.exe$"),
+    Regra("instaladores", "", r"^Firebird-1\.5\.5\.4926-3-Win32\.exe$"),
+]
+
+RAIZ = Path(__file__).resolve().parent
+PASTA_LOCAL = RAIZ / "_downloads"
+ESPERA = 5  # segundos (vezes o nº da tentativa) entre tentativas
+UTC = datetime.timezone.utc
+BRASILIA = datetime.timezone(datetime.timedelta(hours=-3))
+MIN = datetime.datetime.min.replace(tzinfo=UTC)
 
 
 def conectar():
-    ftp = ftplib.FTP(encoding="latin-1")
-    ftp.connect(HOST, PORTA, timeout=60)
-    ftp.login()
-    ftp.voidcmd("TYPE I")
-    return ftp
-
-
-def montar_plano(ftp):
-    """Decide o que deve existir. Retorna (arquivos, pastas completas, falhas)."""
-    plano, completas, falhas = [], set(), []
-
-    def item(pasta, sub, nome, doc=False):
-        caminho = "/".join(p for p in (PASTA_FTP, sub, nome) if p)
-        ftp.voidcmd("TYPE I")  # a listagem muda para modo texto, que recusa SIZE
-        plano.append({"pasta": pasta, "nome": nome, "ftp": caminho,
-                      "tamanho": ftp.size(caminho), "doc": doc})
-
-    for pasta, sub, padrao, divisor, quantos in FILTROS:
+    for tentativa in range(1, 4):
         try:
-            ftp.cwd(f"{PASTA_FTP}/{sub}")
-            nomes = [n.rsplit("/", 1)[-1] for n in ftp.nlst()]
-        except ftplib.error_perm as erro:
-            falhas.append(f"{pasta}: não consegui listar ({erro})")
-            continue
-        versoes = {n: int(m[1]) // divisor for n in nomes if (m := re.match(padrao, n, re.I))}
-        if not versoes:
-            falhas.append(f"{pasta}: nada casa com {padrao}. Últimos nomes na pasta: "
-                          + ", ".join(sorted(nomes)[-10:]))
-            continue
-        grupos = sorted(set(versoes.values()))[-quantos:]
-        for nome in sorted(n for n, v in versoes.items() if v in grupos):
-            item(pasta, sub, nome)
-        completas.add(pasta)
-
-    ftp.cwd(PASTA_FTP)
-    raiz = set(ftp.nlst())
-    for nome in INSTALADORES + list(DOCUMENTOS):
-        if nome not in raiz:
-            falhas.append(f"{nome}: não está no FTP")
-        elif nome in DOCUMENTOS:
-            item(DOCUMENTOS[nome], "", nome, doc=True)
-        else:
-            item("instaladores", "", nome)
-    return plano, completas, falhas
+            ftp = ftplib.FTP(encoding="latin-1")
+            ftp.connect(HOST, PORTA, timeout=60)
+            ftp.login()
+            ftp.voidcmd("TYPE I")
+            return ftp
+        except ftplib.all_errors:
+            if tentativa == 3:
+                raise
+            time.sleep(ESPERA * tentativa)
 
 
-def baixar(ftp, arquivo):
-    destino = RAIZ / arquivo["pasta"] / arquivo["nome"]
-    if (not arquivo["doc"] and destino.exists()
-            and destino.stat().st_size == arquivo["tamanho"]):
-        return destino
-    destino.parent.mkdir(exist_ok=True)
-    parcial = destino.with_name(destino.name + ".part")
+def consultar(ftp, caminho):
+    """Tamanho e data (UTC) de um arquivo no FTP. None quando o servidor não informa."""
+    ftp.voidcmd("TYPE I")  # a listagem muda para modo texto, que recusa SIZE
     try:
-        with open(parcial, "wb") as saida:
-            ftp.retrbinary("RETR " + arquivo["ftp"], saida.write)
-        parcial.replace(destino)
-    finally:
-        parcial.unlink(missing_ok=True)
-    return destino
+        tamanho = ftp.size(caminho)
+    except ftplib.error_perm:
+        tamanho = None
+    try:
+        bruto = ftp.voidcmd("MDTM " + caminho).split()[1][:14]
+        data = datetime.datetime.strptime(bruto, "%Y%m%d%H%M%S").replace(tzinfo=UTC)
+    except (ftplib.error_perm, ValueError, IndexError):
+        data = None
+    return tamanho, data
 
 
-def obsoletos(nomes, plano, pasta, padrao):
-    manter = {a["nome"] for a in plano}
-    return [n for n in nomes if n not in manter and re.match(padrao, n, re.I)]
+def montar_plano(ftp, falhas):
+    """Lista o que deve existir no Release, aplicando as REGRAS."""
+    listas, plano = {}, []
+    for r in REGRAS:
+        caminho = f"{BASE_FTP}/{r.pasta}".rstrip("/")
+        if caminho not in listas:
+            try:
+                ftp.cwd(caminho)
+                listas[caminho] = [n.rsplit("/", 1)[-1] for n in ftp.nlst()]
+            except ftplib.all_errors as erro:
+                listas[caminho] = None
+                falhas.append(f"{caminho}: não consegui listar ({erro})")
+        nomes = listas[caminho]
+        if nomes is None:
+            continue
+        achados = {}
+        for nome in nomes:
+            m = re.match(r.padrao, nome, re.I)
+            if m:
+                achados[nome] = int(m[1]) // r.divisor if m.lastindex and m[1].isdigit() else 0
+        if not achados:
+            falhas.append(f"{r.grupo}: nada casa com {r.padrao}. Últimos nomes em {caminho}: "
+                          + ", ".join(sorted(nomes)[-8:]))
+            continue
+        manter = sorted(set(achados.values()))[-r.manter:]
+        for nome in sorted(n for n, v in achados.items() if v in manter):
+            tamanho, data = consultar(ftp, f"{caminho}/{nome}")
+            plano.append({"grupo": r.grupo, "nome": nome, "publicado": nome,
+                          "ftp": f"{caminho}/{nome}", "tamanho": tamanho,
+                          "data": data, "doc": r.doc})
+    return unificar(plano)
 
 
-def local(ftp, plano, completas, simular):
-    for arquivo in plano:
-        destino = RAIZ / arquivo["pasta"] / arquivo["nome"]
-        if arquivo["doc"] or not destino.exists() or destino.stat().st_size != arquivo["tamanho"]:
-            mb = arquivo["tamanho"] / 1024 / 1024
-            print(f"baixar  {arquivo['pasta']}/{arquivo['nome']} ({mb:.1f} MB)")
-            if not simular:
-                baixar(ftp, arquivo)
-    for pasta, _, padrao, _, _ in FILTROS:
-        if pasta in completas and (RAIZ / pasta).is_dir():
-            nomes = [a.name for a in (RAIZ / pasta).iterdir()]
-            for nome in obsoletos(nomes, plano, pasta, padrao):
-                print(f"apagar  {pasta}/{nome}")
-                if not simular:
-                    (RAIZ / pasta / nome).unlink()
+def unificar(plano):
+    # Mesmo arquivo com maiúsculas diferentes no FTP: fica o mais recente
+    melhores = {}
+    for a in plano:
+        k = a["ftp"].lower()
+        if k not in melhores or (a["data"] or MIN) > (melhores[k]["data"] or MIN):
+            melhores[k] = a
+    plano = [a for a in plano if melhores[a["ftp"].lower()] is a]
+    # Mesmo nome em sistemas diferentes: o Release exige nomes únicos, então prefixa
+    contagem = Counter(a["nome"].lower() for a in plano)
+    for a in plano:
+        if contagem[a["nome"].lower()] > 1:
+            a["publicado"] = f"{a['grupo']}_{a['nome']}"
+    return plano
 
 
-def release(*args):
+def baixar(a, pasta):
+    """Baixa para pasta/<nome publicado>. Só devolve o arquivo se veio inteiro."""
+    pasta.mkdir(parents=True, exist_ok=True)
+    destino = pasta / a["publicado"]
+    parcial = destino.with_name(destino.name + ".part")
+    erro = None
+    for tentativa in range(1, 4):
+        try:
+            with conectar() as ftp, open(parcial, "wb") as saida:
+                ftp.retrbinary("RETR " + a["ftp"], saida.write)
+            recebido = parcial.stat().st_size
+            if a["tamanho"] is not None and recebido != a["tamanho"]:
+                raise OSError(f"recebidos {recebido} bytes, esperados {a['tamanho']}")
+            parcial.replace(destino)
+            return destino
+        except ftplib.all_errors as e:
+            erro = e
+            time.sleep(ESPERA * tentativa)
+        finally:
+            parcial.unlink(missing_ok=True)
+    raise RuntimeError(f"{a['ftp']}: {erro}")
+
+
+def desatualizado(a, ativo):
+    """O arquivo do Release precisa ser (re)enviado?"""
+    if ativo is None:
+        return True
+    if a["tamanho"] is not None and a["tamanho"] != ativo["size"]:
+        return True
+    enviado = ativo.get("updatedAt") or ativo.get("createdAt")
+    if a["data"] and enviado:
+        return a["data"] > datetime.datetime.fromisoformat(enviado.replace("Z", "+00:00"))
+    return a["doc"] or not enviado  # sem data para comparar: só documentos
+
+
+def local(plano, falhas, simular):
+    for a in plano:
+        destino = PASTA_LOCAL / a["grupo"] / a["publicado"]
+        if not a["doc"] and destino.exists() and destino.stat().st_size == a["tamanho"]:
+            continue
+        print("baixar ", f"{a['grupo']}/{a['publicado']} ({tamanho_legivel(a['tamanho'])})")
+        if not simular:
+            try:
+                baixar(a, PASTA_LOCAL / a["grupo"])
+            except RuntimeError as erro:
+                falhas.append(str(erro))
+
+
+def gh(*args):
     return subprocess.run(["gh", "release", *args], check=True,
                           stdout=subprocess.PIPE, text=True).stdout
 
 
-def publicar(plano, completas):
+def publicar(plano, falhas):
+    """Sincroniza o Release com o plano. Devolve {nome: asset} do que existe ao final."""
     try:
-        publicados = json.loads(release("view", TAG, "--json", "assets"))["assets"]
+        ativos = json.loads(gh("view", TAG, "--json", "assets"))["assets"]
     except subprocess.CalledProcessError:
-        release("create", TAG, "--title", "Arquivos SIHD",
-                "--notes", "Versões atuais, atualizadas automaticamente.")
-        publicados = []
-    tamanhos = {a["name"]: a["size"] for a in publicados}
+        gh("create", TAG, "--title", "Arquivos DATASUS",
+           "--notes", "Versões atuais, atualizadas automaticamente.")
+        ativos = []
+    atuais = {a["name"]: a for a in ativos}
 
-    for arquivo in plano:
-        if not arquivo["doc"] and tamanhos.get(arquivo["nome"]) == arquivo["tamanho"]:
-            continue
-        print("enviar ", arquivo["nome"])
-        # conexão nova por arquivo: o envio demora e o FTP pode derrubar a antiga
-        with conectar() as ftp:
-            caminho = baixar(ftp, arquivo)
-        release("upload", TAG, str(caminho), "--clobber")
+    with tempfile.TemporaryDirectory() as tmp:
+        for a in plano:
+            if not desatualizado(a, atuais.get(a["publicado"])):
+                continue
+            print("enviar ", a["publicado"], flush=True)
+            try:
+                caminho = baixar(a, Path(tmp))
+                gh("upload", TAG, str(caminho), "--clobber")
+            except (RuntimeError, subprocess.CalledProcessError) as erro:
+                falhas.append(f"{a['publicado']}: {erro}")
+                continue
+            atuais[a["publicado"]] = {"name": a["publicado"], "size": caminho.stat().st_size}
+            caminho.unlink()
 
-    # só chega aqui se todos os envios deram certo
-    for pasta, _, padrao, _, _ in FILTROS:
-        if pasta in completas:
-            for nome in obsoletos(tamanhos, plano, pasta, padrao):
-                print("apagar ", nome)
-                release("delete-asset", TAG, nome, "--yes")
+    # Só apaga o que saiu do plano se tudo correu bem: com erro, mantém o último que funcionava
+    if falhas:
+        print("Houve erros: nenhum arquivo antigo foi apagado do Release.")
+    else:
+        validos = {a["publicado"] for a in plano}
+        for nome in [n for n in atuais if n not in validos]:
+            print("apagar ", nome)
+            gh("delete-asset", TAG, nome, "--yes")
+            del atuais[nome]
+    return atuais
 
 
-MARCA = "Última atualização dos arquivos:"
+def tamanho_legivel(b):
+    if b is None:
+        return "?"
+    return f"{b / 1024:.0f} KB" if b < 1024 * 1024 else f"{b / 1024 / 1024:.1f} MB"
 
 
-def gerar_readme(plano):
+def ordenar(itens, cfg):
+    if cfg.get("ordem"):
+        return sorted(itens, key=cfg["ordem"])
+    itens = sorted(itens, key=lambda a: a["publicado"].lower(), reverse=True)
+    return sorted(itens, key=lambda a: a["doc"])  # documentos por último
+
+
+def render(plano, atuais, quando):
     repo = os.environ["GITHUB_REPOSITORY"]
-    base = f"https://github.com/{repo}/releases/download/{TAG}"
+    base = f"https://github.com/{repo}"
+    download = f"{base}/releases/download/{TAG}"
     api = f"https://api.github.com/repos/{repo}/releases/tags/{TAG}"
-    linhas = [
-        "# DATASUS - SIHD",
-        "",
-        "Espelho **não oficial** e automatizado dos arquivos do SIHD/SUS publicados pelo DATASUS.",
-        f"Fonte: `ftp://{HOST}{PASTA_FTP}`.",
-        "",
-        "## Como baixar",
-        "",
-        "**Um arquivo:** clique no nome nas tabelas abaixo ou abra o "
-        f"[Release](https://github.com/{repo}/releases/tag/{TAG}).",
-        "",
-        "> Os itens *Source code* do Release **não** contêm os arquivos do SIHD. Pode apenas desconsiderar.",
-        "",
-        "**Tudo de uma vez, no Windows (PowerShell):**",
-        "",
-        "```powershell",
-        "mkdir SIHD; cd SIHD",
-        "$ProgressPreference = 'SilentlyContinue'",
-        f"(irm {api}).assets | ForEach-Object {{ iwr $_.browser_download_url -OutFile $_.name -UseBasicParsing }}",
-        "```",
-        "",
-        "**Linux ou Mac:**",
-        "",
-        "```bash",
-        "mkdir SIHD && cd SIHD",
-        f"curl -s {api} | grep -o '\"browser_download_url\": *\"[^\"]*\"' | cut -d'\"' -f4 | xargs -n1 curl -LO",
-        "```",
-        "",
-        "**Com o [GitHub CLI](https://cli.github.com) (após `gh auth login`):**",
-        "",
-        "```bash",
-        f"gh release download {TAG} --repo {repo} --dir SIHD",
-        "```",
-        "",
-        "Tabela Unificada: [repositório SIGTAP](https://github.com/RenatoKR/SIGTAP) também não oficial, mas funciona como um espelho, assim como este repositório.",
-        "Créditos para [RenatoKR](https://github.com/RenatoKR).",
-    ]
-    titulos = {
-        "sihd2": "SIHD2",
-        "sisaih01": "SISAIH01",
-        "dsihd017": "DSIHD017 (o número do meio é o código IBGE da UF)",
-        "instaladores": "Instaladores (primeira instalação)",
-    }
-    for pasta in dict.fromkeys(a["pasta"] for a in plano):
-        linhas += ["", f"## {titulos[pasta]}", ""]
-        if pasta == "dsihd017":
-            linhas += [
-                "Baixe só o arquivo do **seu estado**, da competência que vai processar, "
-                "e coloque na pasta de instalação do SIHD2.",
-                "Os comandos de baixar tudo trazem todos os estados.",
-                "",
-                "Formato do nome: `DSIHD017_UF_AAAAMM.ZIP`. Códigos de UF:",
-                "",
-                "11 RO · 12 AC · 13 AM · 14 RR · 15 PA · 16 AP · 17 TO · 21 MA · 22 PI · "
-                "23 CE · 24 RN · 25 PB · 26 PE · 27 AL · 28 SE · 29 BA · 31 MG · 32 ES · "
-                "33 RJ · 35 SP · 41 PR · 42 SC · 43 RS · 50 MS · 51 MT · 52 GO · 53 DF",
-                "",
-            ]
-        if pasta == "dsihd017":
-            linhas += ["| Código | UF | Arquivo | Tamanho |", "|---|---|---|---|"]
-            ufs = {
-                "11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA",
-                "16": "AP", "17": "TO", "21": "MA", "22": "PI", "23": "CE",
-                "24": "RN", "25": "PB", "26": "PE", "27": "AL", "28": "SE",
-                "29": "BA", "31": "MG", "32": "ES", "33": "RJ", "35": "SP",
-                "41": "PR", "42": "SC", "43": "RS", "50": "MS", "51": "MT",
-                "52": "GO", "53": "DF",
-            }
-        else:
-            linhas += ["| Arquivo | Tamanho |", "|---|---|"]
-        for a in sorted((a for a in plano if a["pasta"] == pasta),
-                        key=lambda a: a["nome"], reverse=True):
-            if pasta == "dsihd017":
-                match = re.match(r"^DSIHD017_(\d{2})_", a["nome"], re.I)
-                codigo = match.group(1) if match else ""
-                linhas.append(f"| {codigo} | {ufs.get(codigo, '')} | [{a['nome']}]({base}/{a['nome']}) | {a['tamanho'] / 1024 / 1024:.1f} MB |")
-            else:
-                linhas.append(f"| [{a['nome']}]({base}/{a['nome']}) | {a['tamanho'] / 1024 / 1024:.1f} MB |")
-    linhas += [
-        "",
-        "## Dados públicos",
-        "",
-        "Arquivos públicos mantidos pelo Ministério da Saúde. "
-        "Este repositório apenas facilita o acesso para download dos arquivos.",
-        "",
-        "---",
-        "",
-    ]
-    corpo = "\n".join(linhas) + "\n" + MARCA
+    esc = html.escape
+    status = (f"https://img.shields.io/github/actions/workflow/status/{repo}/{WORKFLOW}?"
+              + urlencode({"label": "GitHub Actions", "logo": "githubactions",
+                           "style": "for-the-badge",
+                           "logoColor": "white"}, quote_via=quote))
+    data = ("https://img.shields.io/static/v1?"
+            + urlencode({"label": "Última atualização", "message": quando,
+                         "style": "for-the-badge",
+                         "color": "blue"}, quote_via=quote))
+    fmt = {"base": base, "repo": repo, "tag": TAG}
+
+    L = [f"<!-- atualizado: {quando} -->", "",
+         f'<h1 align="center">{TITULO}</h1>', "",
+         '<p align="center">',
+         f'  <a href="{base}/actions/workflows/{WORKFLOW}"><img alt="GitHub Actions" src="{esc(status)}"></a>',
+         f'  <img alt="Última atualização" src="{esc(data)}">',
+         "</p>", ""]
+    L += [l.format(**fmt) for l in RESUMO]
+    L += ["", "## Como baixar", "",
+          f"**Um arquivo:** clique no nome nas tabelas abaixo ou abra o [Release]({base}/releases/tag/{TAG}).", "",
+          "> Os itens *Source code* do Release **não** contêm os arquivos do DATASUS. Pode desconsiderar.", "",
+          "**Tudo de uma vez, no Windows (PowerShell):**", "",
+          "```powershell",
+          "mkdir DATASUS; cd DATASUS",
+          "$ProgressPreference = 'SilentlyContinue'",
+          f"$r = irm {api}",
+          'irm "$($r.assets_url)?per_page=100" | ForEach-Object { iwr $_.browser_download_url -OutFile $_.name -UseBasicParsing }',
+          "```", "",
+          "**Linux ou Mac:**", "",
+          "```bash",
+          "mkdir DATASUS && cd DATASUS",
+          f"url=$(curl -s {api} | grep -o '\"assets_url\": *\"[^\"]*\"' | cut -d'\"' -f4)",
+          "curl -s \"$url?per_page=100\" | grep -o '\"browser_download_url\": *\"[^\"]*\"' | cut -d'\"' -f4 | xargs -n1 curl -LO",
+          "```", "",
+          "**Com o [GitHub CLI](https://cli.github.com) (após `gh auth login`):**", "",
+          "```bash",
+          f"gh release download {TAG} --repo {repo} --dir DATASUS",
+          "```"]
+
+    finais = []
+    por_nome = {a["publicado"]: a for a in plano}
+    for nome, ativo in atuais.items():
+        a = dict(por_nome.get(nome) or {"grupo": "outros", "doc": False, "data": None, "nome": nome})
+        a["publicado"], a["tamanho"] = nome, ativo["size"]
+        finais.append(a)
+    grupos = list(GRUPOS.items()) + [("outros", {"titulo": "Outros arquivos no Release"})]
+    for chave, cfg in grupos:
+        itens = [a for a in finais if a["grupo"] == chave]
+        if not itens:
+            continue
+        extras = cfg.get("colunas", [])
+        L += ["", f"## {cfg['titulo']}", ""]
+        if cfg.get("nota"):
+            L += [cfg["nota"], ""]
+        L += ["| " + " | ".join([c for c, _ in extras] + ["Arquivo", "Tamanho", "Data no DATASUS"]) + " |",
+              "|" + "---|" * (len(extras) + 3)]
+        for a in ordenar(itens, cfg):
+            celulas = [f(a["nome"]) for _, f in extras]
+            celulas += [f"[{a['publicado']}]({download}/{a['publicado']})",
+                        tamanho_legivel(a["tamanho"]),
+                        a["data"].strftime("%d/%m/%Y") if a["data"] else ""]
+            L.append("| " + " | ".join(celulas) + " |")
+
+    if any(a["publicado"] != a["nome"] for a in finais):
+        L += ["", "> Arquivos com o nome do sistema na frente (ex.: `APAC_LERNOTAS.TXT`) foram renomeados "
+                  "porque o DATASUS usa o mesmo nome em mais de um sistema."]
+    L += ["", "## Créditos", ""] + [l.format(**fmt) for l in CREDITOS]
+    L += ["", "## Dados públicos", "",
+          "Os arquivos são públicos e mantidos pelo Ministério da Saúde. "
+          "Este repositório apenas facilita o acesso para download.", "",
+          "---", "", f"Última atualização dos arquivos: **{quando}** (Brasília)"]
+    return "\n".join(L) + "\n"
+
+
+def gerar_readme(plano, atuais):
     readme = RAIZ / "README.md"
-    # Só muda a data quando o resto muda, para não gerar um commit por dia
-    if readme.exists() and readme.read_text(encoding="utf-8").startswith(corpo):
+    antigo = readme.read_text(encoding="utf-8") if readme.exists() else ""
+    m = re.match(r"<!-- atualizado: (.+?) -->", antigo)
+    # Só muda a data quando o conteúdo muda, para não gerar um commit por dia
+    if m and render(plano, atuais, m[1]) == antigo:
         return
-    brasilia = datetime.timezone(datetime.timedelta(hours=-3))
-    agora = datetime.datetime.now(brasilia).strftime("%d/%m/%Y %H:%M")
-    readme.write_text(f"{corpo} {agora} (Brasília)\n", encoding="utf-8")
+    quando = datetime.datetime.now(BRASILIA).strftime("%d/%m/%Y - %H:%M:%S")
+    readme.write_text(render(plano, atuais, quando), encoding="utf-8", newline="\n")
 
 
 def main():
-    modo = sys.argv[1] if len(sys.argv) > 1 else "baixar"
+    modo = sys.argv[1] if len(sys.argv) > 1 else ""
     if modo not in ("simular", "baixar", "publicar"):
         print(__doc__)
         return 2
+    falhas = []
     with conectar() as ftp:
-        plano, completas, falhas = montar_plano(ftp)
-        if modo != "publicar":
-            local(ftp, plano, completas, simular=modo == "simular")
+        plano = montar_plano(ftp, falhas)
     if modo == "publicar":
-        publicar(plano, completas)
-        gerar_readme(plano)
-    total = sum(a["tamanho"] for a in plano) / 1024 / 1024
-    print(f"Total dos arquivos atuais: {total:.0f} MB")
+        atuais = publicar(plano, falhas)
+        gerar_readme(plano, atuais)
+    else:
+        local(plano, falhas, simular=modo == "simular")
+    total = sum(a["tamanho"] or 0 for a in plano)
+    print(f"Total dos arquivos atuais: {tamanho_legivel(total)}")
+    marca = "::error::" if os.environ.get("GITHUB_ACTIONS") else "ERRO: "
     for falha in falhas:
-        print("ERRO:", falha)
+        print(marca + falha)
     return 1 if falhas else 0
 
 
